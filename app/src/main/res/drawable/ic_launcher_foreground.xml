@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle hairline perimeter -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,27 L76,34.8 V52.5 C76,66.2 66.8,76.4 54,81 C41.2,76.4 32,66.2 32,52.5 V34.8 Z"
+        android:strokeColor="#38FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+
+    <!-- Left sliced light-slats (Linear motif) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39,34 L51,46"
+        android:strokeColor="#FFB4BCFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.5,41 L51,57.5"
+        android:strokeColor="#FF939CF5"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.5,51.5 L51,68"
+        android:strokeColor="#FF7C86EE"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39.5,64 L51,75.5"
+        android:strokeColor="#FF5E6AD2"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.0" />
+
+    <!-- Right solid geometric shield facet with pause-gate cutout -->
+    <path
+        android:fillColor="#F7F8F8"
+        android:fillType="evenOdd"
+        android:pathData="M55,28 L75,35.5 V52.5 C75,65.5 66.5,75.2 55,79.5 Z M60.5,42.5 H64.5 V62.5 H60.5 Z" />
+</vector>

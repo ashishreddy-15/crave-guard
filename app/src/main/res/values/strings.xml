@@ -1,4 +1,3 @@
 <resources>
     <string name="app_name">CraveGuard</string>
-    <string name="notification_listener_label">CraveGuard Order &amp; UPI Detector (Optional)</string>
 </resources>

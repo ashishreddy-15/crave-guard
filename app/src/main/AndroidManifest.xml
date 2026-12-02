@@ -57,16 +57,6 @@
                 android:value="Monitors foreground launches of user-selected food delivery apps to enforce personal spending and meal-schedule limits." />
         </service>
 
-        <service
-            android:name=".service.OrderNotificationListenerService"
-            android:exported="true"
-            android:label="@string/notification_listener_label"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
         <receiver
             android:name=".service.reminder.MealAlarmReceiver"
             android:exported="false" />

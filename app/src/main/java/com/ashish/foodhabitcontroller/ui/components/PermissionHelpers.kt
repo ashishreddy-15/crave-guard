@@ -8,14 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
-import com.ashish.foodhabitcontroller.service.OrderNotificationListenerService
 import com.ashish.foodhabitcontroller.service.reminder.MealNotificationHelper
 
 data class PermissionStatus(
     val usageStatsEnabled: Boolean = false,
     val overlayEnabled: Boolean = false,
     val postNotificationsGranted: Boolean = false,
-    val notificationListenerEnabled: Boolean = false,
     val exactAlarmsAllowed: Boolean = true
 ) {
     val allCoreGranted: Boolean
@@ -35,7 +33,6 @@ object PermissionHelpers {
             usageStatsEnabled = hasUsageStatsPermission(context),
             overlayEnabled = hasOverlayPermission(context),
             postNotificationsGranted = MealNotificationHelper.canPostNotifications(context),
-            notificationListenerEnabled = OrderNotificationListenerService.isEnabled(context),
             exactAlarmsAllowed = exactAlarms
         )
     }
@@ -85,12 +82,6 @@ object PermissionHelpers {
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }
-    }
-
-    fun openNotificationListenerSettings(context: Context) {
-        context.startActivity(
-            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
     }
 
     fun openExactAlarmSettings(context: Context) {

@@ -73,7 +73,8 @@ When blocked, CraveGuard doesn't just nag—it breaks the room-boredom loop with
 
 Most Android app-blockers use `AccessibilityService`, which causes **Google Pay, PhonePe, Paytm, and BHIM** to block UPI payments on sideloaded APKs.
 
-**CraveGuard does NOT use `AccessibilityService` or `QUERY_ALL_PACKAGES`.**
+**CraveGuard does NOT use `AccessibilityService`, `NotificationListenerService`, `READ_SMS`, or `QUERY_ALL_PACKAGES`.**
+- Passes Google Play Protect's Enhanced Fraud Protection checks for direct browser installs from GitHub Releases.
 - Uses Android's **Usage Access (`UsageStatsManager`)**—polling **only while your screen is on** (0% screen-off polling).
 - Uses **Appear on Top** strictly to launch the pause screen (draws zero floating overlays over other apps).
 - **100% offline**—Room + DataStore stay entirely on your device. No servers, no accounts, no analytics.
@@ -82,13 +83,12 @@ Most Android app-blockers use `AccessibilityService`, which causes **Google Pay,
 
 ## Install & Setup (30 Seconds)
 
-1. Download **`CraveGuard-v1.3.0.apk`** from [**Releases**](https://github.com/ashishreddy-15/crave-guard/releases/latest) and install it on your phone.
+1. Download **`CraveGuard-v1.3.1.apk`** from [**Releases**](https://github.com/ashishreddy-15/crave-guard/releases/latest) and install it on your phone.
 2. Open CraveGuard and finish the quick PG onboarding (set your mess timings and weekly cap).
 3. Grant the two UPI-safe permissions when prompted:
    - **Usage Access** (`Settings → Apps → Special app access → Usage access → CraveGuard`)
    - **Appear on Top** (`Settings → Apps → Special app access → Display over other apps → CraveGuard`)
-4. Allow **Notifications** for 2-stage PG meal reminders and post-session spend check-ins.  
-   *(Notification Access for automatic UPI/order parsing is completely **optional**—leave it off if your banking app prefers it.)*
+4. Allow **Notifications** for 2-stage PG meal reminders and post-session spend check-ins.
 
 ---
 

@@ -357,14 +357,6 @@ fun OnboardingScreen(
                             }
                         )
 
-                        PermissionSetupPanel(
-                            title = "4. Auto Order Reader (Optional)",
-                            subtitle = "Parses order/UPI alerts locally. Leave OFF if your bank/UPI app restricts Notification Access.",
-                            granted = permissions.notificationListenerEnabled,
-                            actionLabel = "Open Notification Access",
-                            onAction = { PermissionHelpers.openNotificationListenerSettings(context) }
-                        )
-
                         if (!permissions.exactAlarmsAllowed) {
                             PermissionSetupPanel(
                                 title = "Exact Alarms (Optional)",

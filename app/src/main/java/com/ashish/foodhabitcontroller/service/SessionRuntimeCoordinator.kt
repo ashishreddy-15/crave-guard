@@ -1,9 +1,9 @@
 package com.ashish.foodhabitcontroller.service
 
 /**
- * In-memory runtime coordinator shared between the AccessibilityService,
- * NotificationListenerService, and InterceptorActivity for debouncing,
- * cart snapshots, and screen-order deduplication.
+ * In-memory runtime coordinator shared between AppUsageGuardService and InterceptorActivity
+ * for interceptor debouncing, plus cart-snapshot and order-deduplication helpers.
+ * (The app has no AccessibilityService; launches are detected via UsageStatsManager.)
  */
 object SessionRuntimeCoordinator {
 

@@ -202,7 +202,7 @@ private fun CraveGuardRoot(viewModel: MainViewModel) {
                         )
                     }
 
-                    if (state.permissions.usageStatsEnabled && state.permissions.overlayEnabled) {
+                    if (state.permissions.shieldActive) {
                         LinearBadge(
                             text = "Protected",
                             color = LinearColors.StatusGreen,
@@ -210,9 +210,10 @@ private fun CraveGuardRoot(viewModel: MainViewModel) {
                         )
                     } else {
                         LinearBadge(
-                            text = "Permissions",
-                            color = LinearColors.StatusAmber,
-                            showDot = true
+                            text = "Shield OFF",
+                            color = LinearColors.StatusRed,
+                            showDot = true,
+                            modifier = Modifier.clickable { selectedTab = 0 }
                         )
                     }
                 }

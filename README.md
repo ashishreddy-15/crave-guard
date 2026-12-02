@@ -73,22 +73,54 @@ When blocked, CraveGuard doesn't just nag—it breaks the room-boredom loop with
 
 Most Android app-blockers use `AccessibilityService`, which causes **Google Pay, PhonePe, Paytm, and BHIM** to block UPI payments on sideloaded APKs.
 
-**CraveGuard does NOT use `AccessibilityService`, `NotificationListenerService`, `READ_SMS`, or `QUERY_ALL_PACKAGES`.**
-- Passes Google Play Protect's Enhanced Fraud Protection checks for direct browser installs from GitHub Releases.
+**CraveGuard never uses `AccessibilityService`, `READ_SMS`, or `QUERY_ALL_PACKAGES`, in either build.**
 - Uses Android's **Usage Access (`UsageStatsManager`)**—polling **only while your screen is on** (0% screen-off polling).
 - Uses **Appear on Top** strictly to launch the pause screen (draws zero floating overlays over other apps).
 - **100% offline**—Room + DataStore stay entirely on your device. No servers, no accounts, no analytics.
 
+CraveGuard ships in two flavors (same package, same signing key):
+
+| | **Lite** (GitHub Releases, browser install) | **Full** (built locally, installed over adb) |
+|---|---|---|
+| `NotificationListenerService` | None | Optional order/UPI auto-logger |
+| Order logging | Manual check-ins after each session | Auto-logs delivery orders & UPI ₹ amounts from notifications, read locally on-device |
+| Play Protect (browser install) | Passes Enhanced Fraud Protection | Not applicable: adb installs skip that check |
+
+The lite APK deliberately omits the notification listener: Play Protect's Enhanced Fraud Protection blocks browser installs of any APK that declares one.
+
 ---
 
-## Install & Setup (30 Seconds)
+## Install & Setup
 
-1. Download **`CraveGuard-v1.3.2.apk`** from [**Releases**](https://github.com/ashishreddy-15/crave-guard/releases/latest) and install it on your phone.
+Both flavors use the same package name and signing key, so either one installs over the other **and keeps your data**. Installing **lite from the browser over full** puts the app back under Android's Restricted Settings, so you'll need to repeat the lite unlock steps below.
+
+### Option A: Lite (browser install, ~2 minutes)
+
+1. Download **`CraveGuard-lite-v1.4.0.apk`** from [**Releases**](https://github.com/ashishreddy-15/crave-guard/releases/latest) and install it on your phone.
 2. Open CraveGuard and finish the quick PG onboarding (set your mess timings and weekly cap).
-3. Grant the two UPI-safe permissions when prompted:
+3. **Unlock Restricted Settings (Android 13+, always on Android 17).** Browser-installed apps can't be granted Usage access or Display over other apps until you allow it:
+   1. Open **Usage access → CraveGuard** and tap the toggle once. Android shows a "Restricted setting" dialog; dismiss it.
+   2. Go to **App info → CraveGuard → ⋮ (top-right) → Allow restricted settings**, then authenticate.
+   3. Return and enable **Usage access** and **Display over other apps**.
+
+   The app walks you through these steps during onboarding.
+4. Grant the two UPI-safe permissions if you haven't already:
    - **Usage Access** (`Settings → Apps → Special app access → Usage access → CraveGuard`)
    - **Appear on Top** (`Settings → Apps → Special app access → Display over other apps → CraveGuard`)
-4. Allow **Notifications** for 2-stage PG meal reminders and post-session spend check-ins.
+5. Allow **Notifications** for 2-stage PG meal reminders and post-session spend check-ins.
+
+### Option B: Full (adb install, one command)
+
+1. On the phone, enable **Developer options → USB debugging** (plug in a cable), or **Wireless debugging** (`adb pair <ip>:<port>` once, then `adb connect <ip>:<port>`).
+2. From the repo root, run:
+
+   ```bash
+   ./scripts/install-full.sh            # release build (needs keystore.properties)
+   ./scripts/install-full.sh --debug    # debug build
+   ./scripts/install-full.sh --no-autolog   # skip enabling the order/UPI listener
+   ```
+
+That's it. The script builds the full APK, runs `adb install -r`, grants Allow restricted settings, Usage access, Display over other apps, notifications, exact alarms, full-screen intents, and the order/UPI notification listener through `appops`/`pm`, then launches the app. You don't need the lite unlock steps: the restricted-settings lock survives an adb reinstall over an old browser install (verified on Android 17), so the script lifts it directly with `appops set … ACCESS_RESTRICTED_SETTINGS allow`. If the phone already has a build signed with a different key, the script stops and tells you to uninstall first; it never uninstalls for you, because that would wipe your data.
 
 ---
 
@@ -103,21 +135,24 @@ Most Android app-blockers use `AccessibilityService`, which causes **Google Pay,
 
 ## Build From Source
 
-Requires **JDK 17 or 21** and **Android SDK 35**.
+Requires **JDK 17 or 21** and **Android SDK 35**. Gradle 8.11.1 won't run on newer JDKs (e.g. 25). If your system JDK is newer, point `JAVA_HOME` at a 17/21 JDK, such as the repo-local one in `.local-tools/jdk-21` (`scripts/install-full.sh` does this automatically):
 
 ```bash
+export JAVA_HOME=.local-tools/jdk-21   # or any JDK 17/21
+
 # Run all unit tests
-./gradlew testDebugUnitTest
+./gradlew testLiteDebugUnitTest testFullDebugUnitTest
 
-# Build debug APK
-./gradlew assembleDebug
+# Build release APKs (signed if local keystore.properties or RELEASE_* env vars are present)
+./gradlew assembleLiteRelease   # -> app/build/outputs/apk/lite/release/  (published as CraveGuard-lite-v1.4.0.apk)
+./gradlew assembleFullRelease   # -> app/build/outputs/apk/full/release/
 
-# Build signed release APK (reads local keystore.properties or RELEASE_* env vars)
-./gradlew assembleRelease
+# Debug builds
+./gradlew assembleLiteDebug assembleFullDebug
 ```
 
-Install over ADB:
+Install the full flavor over ADB (build + install + permission grants):
 
 ```bash
-adb install app/build/outputs/apk/release/app-release.apk
+./scripts/install-full.sh
 ```

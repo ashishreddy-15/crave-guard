@@ -35,10 +35,23 @@ android {
         applicationId = "com.ashish.foodhabitcontroller"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.3.2"
+        versionCode = 8
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Both flavors share applicationId + signing key so they install over each other and keep data.
+    // lite: browser-installed APK from GitHub Releases (no NotificationListener -> passes Play Protect).
+    // full: built locally and installed via adb (scripts/install-full.sh); adds auto order/UPI logging.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("lite") {
+            dimension = "distribution"
+        }
+        create("full") {
+            dimension = "distribution"
+        }
     }
 
     signingConfigs {

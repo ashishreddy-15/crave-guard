@@ -5,7 +5,8 @@ import com.ashish.foodhabitcontroller.domain.model.SessionPass
 
 /**
  * Pure Kotlin parser for extracting cart/order items, ₹ totals, and Grocery/Emergency
- * pass violations from Accessibility screen nodes and food/UPI notifications.
+ * pass violations from on-screen text lines and food/UPI notifications (the latter are
+ * only delivered in the full flavor). The app has no AccessibilityService.
  */
 object CartAndOrderParser {
 

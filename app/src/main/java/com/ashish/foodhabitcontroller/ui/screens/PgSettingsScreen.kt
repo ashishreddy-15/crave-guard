@@ -29,12 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ashish.foodhabitcontroller.domain.model.AppCategory
 import com.ashish.foodhabitcontroller.domain.model.MealWindow
+import com.ashish.foodhabitcontroller.flavor.AutoLogFeature
 import com.ashish.foodhabitcontroller.ui.InstalledAppItem
 import com.ashish.foodhabitcontroller.ui.MainUiState
 import com.ashish.foodhabitcontroller.ui.components.LinearBadge
@@ -60,6 +62,7 @@ fun PgSettingsScreen(
     onLoadInstalledApps: () -> Unit,
     onAddCustomApp: (String, String, AppCategory) -> Unit
 ) {
+    val context = LocalContext.current
     var budgetInput by remember(state.config.baseWeeklyBudgetRupees) {
         mutableStateOf(state.config.baseWeeklyBudgetRupees.toString())
     }
@@ -260,6 +263,44 @@ fun PgSettingsScreen(
                     if (idx < state.guardedApps.lastIndex) {
                         HorizontalDivider(thickness = 0.5.dp, color = LinearColors.BorderSubtle)
                     }
+                }
+            }
+
+            if (AutoLogFeature.AVAILABLE) {
+                LinearGroupHeader(title = "Auto Order Logging")
+
+                LinearPanel(contentPadding = 14.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Swiggy, Zomato & UPI Alerts",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = LinearColors.TextPrimary
+                            )
+                            Text(
+                                text = "Reads order & payment notifications on-device to log ₹ spent automatically.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = LinearColors.TextSecondary
+                            )
+                        }
+                        LinearBadge(
+                            text = if (state.permissions.autoLogEnabled) "Active" else "Off",
+                            color = if (state.permissions.autoLogEnabled) {
+                                LinearColors.StatusGreen
+                            } else {
+                                LinearColors.TextSecondary
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    LinearSecondaryButton(
+                        text = if (state.permissions.autoLogEnabled) "Turn off in Settings" else "Enable Notification Access",
+                        onClick = { AutoLogFeature.openSettings(context) }
+                    )
                 }
             }
 

@@ -1,7 +1,7 @@
 package com.ashish.foodhabitcontroller.domain.model
 
 /**
- * Represents an application monitored by the CraveGuard accessibility interceptor.
+ * Represents an application monitored by the CraveGuard usage-stats shield (AppUsageGuardService).
  */
 data class GuardedAppInfo(
     val packageName: String,

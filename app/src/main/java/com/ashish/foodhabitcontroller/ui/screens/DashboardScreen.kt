@@ -52,6 +52,7 @@ import com.ashish.foodhabitcontroller.ui.components.LinearSecondaryButton
 import com.ashish.foodhabitcontroller.ui.components.LinearSegmentedMeter
 import com.ashish.foodhabitcontroller.ui.components.LinearStatusIcon
 import com.ashish.foodhabitcontroller.ui.components.PermissionHelpers
+import com.ashish.foodhabitcontroller.ui.components.RestrictedSettingsGuide
 import com.ashish.foodhabitcontroller.ui.components.WorkflowState
 import com.ashish.foodhabitcontroller.ui.theme.LinearColors
 import java.time.LocalTime
@@ -88,7 +89,55 @@ fun DashboardScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (!state.permissions.allCoreGranted) {
+            if (!state.permissions.shieldActive) {
+                LinearPanel(
+                    borderColor = LinearColors.StatusRed.copy(alpha = 0.45f),
+                    contentPadding = 14.dp
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LinearStatusIcon(state = WorkflowState.CANCELED_OR_LOCKED)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Shield is OFF",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = LinearColors.StatusRed
+                            )
+                            Text(
+                                text = "Food apps won't be intercepted until ${state.permissions.missingShieldPhrase} enabled.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = LinearColors.TextSecondary
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    if (state.permissions.likelyRestricted) {
+                        HorizontalDivider(thickness = 0.5.dp, color = LinearColors.BorderSubtle)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        RestrictedSettingsGuide(permissions = state.permissions, embedded = true)
+                    } else {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (!state.permissions.usageStatsEnabled) {
+                                LinearSecondaryButton(
+                                    text = "Usage Access",
+                                    onClick = { PermissionHelpers.openUsageAccessSettings(context) }
+                                )
+                            }
+                            if (!state.permissions.overlayEnabled) {
+                                LinearSecondaryButton(
+                                    text = "Appear on Top",
+                                    onClick = { PermissionHelpers.openOverlaySettings(context) }
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (!state.permissions.postNotificationsGranted) {
                 LinearPanel(
                     borderColor = LinearColors.StatusAmber.copy(alpha = 0.35f),
                     contentPadding = 14.dp
@@ -100,35 +149,22 @@ fun DashboardScreen(
                         LinearStatusIcon(state = WorkflowState.IN_PROGRESS)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Permissions pending",
+                                text = "Meal alerts off",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = LinearColors.TextPrimary
                             )
                             Text(
-                                text = "Enable local Android services to intercept apps & auto-log ₹.",
+                                text = "Shield is on, but PG meal reminders and check-ins can't be delivered.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = LinearColors.TextSecondary
                             )
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (!state.permissions.usageStatsEnabled) {
-                            LinearSecondaryButton(
-                                text = "Usage Access",
-                                onClick = { PermissionHelpers.openUsageAccessSettings(context) }
-                            )
-                        }
-                        if (!state.permissions.overlayEnabled) {
-                            LinearSecondaryButton(
-                                text = "Appear on Top",
-                                onClick = { PermissionHelpers.openOverlaySettings(context) }
-                            )
-                        }
-                    }
+                    LinearSecondaryButton(
+                        text = "Allow Notifications",
+                        onClick = { PermissionHelpers.openNotificationSettings(context) }
+                    )
                 }
             }
 

@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ashish.foodhabitcontroller.domain.model.AppCategory
 import com.ashish.foodhabitcontroller.domain.model.GuardedAppInfo
 import com.ashish.foodhabitcontroller.domain.model.MealWindow
+import com.ashish.foodhabitcontroller.flavor.AutoLogFeature
 import com.ashish.foodhabitcontroller.ui.components.LinearBadge
 import com.ashish.foodhabitcontroller.ui.components.LinearGroupHeader
 import com.ashish.foodhabitcontroller.ui.components.LinearPanel
@@ -53,6 +54,7 @@ import com.ashish.foodhabitcontroller.ui.components.LinearSwitch
 import com.ashish.foodhabitcontroller.ui.components.LinearTextField
 import com.ashish.foodhabitcontroller.ui.components.PermissionHelpers
 import com.ashish.foodhabitcontroller.ui.components.PermissionStatus
+import com.ashish.foodhabitcontroller.ui.components.RestrictedSettingsGuide
 import com.ashish.foodhabitcontroller.ui.components.WorkflowState
 import com.ashish.foodhabitcontroller.ui.theme.LinearColors
 
@@ -327,20 +329,24 @@ fun OnboardingScreen(
                             color = LinearColors.TextSecondary
                         )
 
+                        RestrictedSettingsGuide(permissions = permissions)
+
                         LinearGroupHeader(title = "Permissions")
 
                         PermissionSetupPanel(
                             title = "1. Usage Access (UPI-Safe Guard)",
                             subtitle = "Detects Swiggy, Zomato, Zepto & Blinkit launches without Accessibility.",
                             granted = permissions.usageStatsEnabled,
+                            blocked = permissions.usageLikelyRestricted,
                             actionLabel = "Open Usage Access",
                             onAction = { PermissionHelpers.openUsageAccessSettings(context) }
                         )
 
                         PermissionSetupPanel(
                             title = "2. Appear on Top (Instant Pause)",
-                            subtitle = "Allows launching the pause screen immediately when a food app opens.",
+                            subtitle = "Allows launching the pause screen immediately when a food app opens. Settings shows a list: pick CraveGuard.",
                             granted = permissions.overlayEnabled,
+                            blocked = permissions.overlayLikelyRestricted,
                             actionLabel = "Allow Appear on Top",
                             onAction = { PermissionHelpers.openOverlaySettings(context) }
                         )
@@ -353,9 +359,31 @@ fun OnboardingScreen(
                             onAction = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    PermissionHelpers.openNotificationSettings(context)
                                 }
                             }
                         )
+
+                        if (AutoLogFeature.AVAILABLE) {
+                            PermissionSetupPanel(
+                                title = "4. Auto Order Logging (Full)",
+                                subtitle = "Parses Swiggy, Zomato & UPI payment alerts on-device to log ₹ spent. Turn it off any time in Rules.",
+                                granted = permissions.autoLogEnabled,
+                                actionLabel = "Allow Notification Access",
+                                onAction = { AutoLogFeature.openSettings(context) }
+                            )
+                        }
+
+                        if (!permissions.fullScreenIntentAllowed) {
+                            PermissionSetupPanel(
+                                title = "Full-Screen Pause (Optional)",
+                                subtitle = "Lets the fallback pause screen pop up instantly if Appear on Top is unavailable.",
+                                granted = false,
+                                actionLabel = "Allow Full-Screen Alerts",
+                                onAction = { PermissionHelpers.openFullScreenIntentSettings(context) }
+                            )
+                        }
 
                         if (!permissions.exactAlarmsAllowed) {
                             PermissionSetupPanel(
@@ -372,6 +400,16 @@ fun OnboardingScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            val launchWithoutShield = step == 3 && !permissions.shieldActive
+            if (launchWithoutShield) {
+                Text(
+                    text = "Food apps won't be intercepted until ${permissions.missingShieldPhrase} granted.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LinearColors.StatusAmber
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -384,7 +422,11 @@ fun OnboardingScreen(
                     )
                 }
                 LinearPrimaryButton(
-                    text = if (step < 3) "Continue" else "Launch CraveGuard",
+                    text = when {
+                        step < 3 -> "Continue"
+                        launchWithoutShield -> "Launch without shield"
+                        else -> "Launch CraveGuard"
+                    },
                     accentStyle = step == 3,
                     onClick = {
                         if (step < 3) {
@@ -407,7 +449,8 @@ private fun PermissionSetupPanel(
     subtitle: String,
     granted: Boolean,
     actionLabel: String,
-    onAction: () -> Unit
+    onAction: () -> Unit,
+    blocked: Boolean = false
 ) {
     LinearPanel(contentPadding = 14.dp) {
         Row(
@@ -420,7 +463,13 @@ private fun PermissionSetupPanel(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                LinearStatusIcon(state = if (granted) WorkflowState.COMPLETED else WorkflowState.PENDING)
+                LinearStatusIcon(
+                    state = when {
+                        granted -> WorkflowState.COMPLETED
+                        blocked -> WorkflowState.CANCELED_OR_LOCKED
+                        else -> WorkflowState.PENDING
+                    }
+                )
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -428,8 +477,16 @@ private fun PermissionSetupPanel(
                 )
             }
             LinearBadge(
-                text = if (granted) "Active" else "Pending",
-                color = if (granted) LinearColors.StatusGreen else LinearColors.StatusAmber
+                text = when {
+                    granted -> "Active"
+                    blocked -> "Blocked"
+                    else -> "Pending"
+                },
+                color = when {
+                    granted -> LinearColors.StatusGreen
+                    blocked -> LinearColors.StatusRed
+                    else -> LinearColors.StatusAmber
+                }
             )
         }
         Spacer(modifier = Modifier.height(6.dp))

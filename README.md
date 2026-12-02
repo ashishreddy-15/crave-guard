@@ -83,7 +83,7 @@ Most Android app-blockers use `AccessibilityService`, which causes **Google Pay,
 
 ## Install & Setup (30 Seconds)
 
-1. Download **`CraveGuard-v1.3.1.apk`** from [**Releases**](https://github.com/ashishreddy-15/crave-guard/releases/latest) and install it on your phone.
+1. Download **`CraveGuard-v1.3.2.apk`** from [**Releases**](https://github.com/ashishreddy-15/crave-guard/releases/latest) and install it on your phone.
 2. Open CraveGuard and finish the quick PG onboarding (set your mess timings and weekly cap).
 3. Grant the two UPI-safe permissions when prompted:
    - **Usage Access** (`Settings → Apps → Special app access → Usage access → CraveGuard`)

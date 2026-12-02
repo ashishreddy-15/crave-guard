@@ -4,7 +4,12 @@
     public static ** valueOf(java.lang.String);
 }
 
-# Keep Room database & entity constructors
--keep class * extends androidx.room.RoomDatabase
--keep @androidx.room.Entity class *
+# Keep DataStore Protobuf-Lite message fields accessed reflectively by MessageSchema
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+
+# Keep Room database, generated _Impl class, & entities
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class * { *; }
 -dontwarn androidx.room.paging.**

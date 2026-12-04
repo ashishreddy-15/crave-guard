@@ -22,7 +22,7 @@ If you live in a PG, your rent already pays for **Breakfast, Lunch, and Dinner**
 Yet sitting bored in your room at 5 PM or 11 PM makes opening **Swiggy, Zomato, Zepto, or Blinkit** pure thumb muscle memory—even when you aren't actually hungry.
 
 Simple *"Are you sure?"* blockers stop working in 3 days because your thumb learns to tap **Yes** on autopilot.  
-**CraveGuard** replaces willpower with smart friction, PG meal awareness, and a calm Linear-style dark UI—**without breaking your UPI apps**.
+**CraveGuard** replaces willpower with smart friction, PG meal awareness, and a calm Linear-style UI (light, dark, or follow-system)—**without breaking your UPI apps**.
 
 ---
 
@@ -126,7 +126,7 @@ That's it. The script builds the full APK, runs `adb install -r`, grants Allow r
 
 ## Tech Stack
 
-- **UI:** Kotlin + Jetpack Compose (Material 3 foundation with custom Linear-inspired dark-graphite components)
+- **UI:** Kotlin + Jetpack Compose (Material 3 foundation with custom Linear-inspired components with dark-graphite and light themes)
 - **Persistence:** Room (SQLite via KSP) + Preferences DataStore
 - **Background:** `UsageStatsManager` screen-aware Foreground Service + `AlarmManager` exact meal scheduler
 - **Tests:** 21 JUnit4 unit tests covering budget tapering, cross-midnight locks, grocery validation, emergency cooldowns, app matching, and order parsing

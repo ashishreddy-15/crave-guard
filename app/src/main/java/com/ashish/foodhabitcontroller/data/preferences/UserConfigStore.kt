@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.ashish.foodhabitcontroller.domain.model.ThemeMode
 import com.ashish.foodhabitcontroller.domain.model.EmergencyUnlockRequest
 import com.ashish.foodhabitcontroller.domain.model.MealSlot
 import com.ashish.foodhabitcontroller.domain.model.MealWindow
@@ -17,8 +18,10 @@ import com.ashish.foodhabitcontroller.domain.model.PassType
 import com.ashish.foodhabitcontroller.domain.model.SessionPass
 import com.ashish.foodhabitcontroller.domain.model.UserConfig
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 
 private val Context.craveGuardDataStore: DataStore<Preferences> by preferencesDataStore(name = "craveguard_prefs")
@@ -43,6 +46,7 @@ class UserConfigStore(private val context: Context) {
         val CHECKED_SAFE_STASH = stringSetPreferencesKey("checked_safe_stash")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val FIRST_LAUNCH_EPOCH_DAY = longPreferencesKey("first_launch_epoch_day")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
 
         // Active session pass
         val PASS_PKG = stringPreferencesKey("pass_pkg")
@@ -72,6 +76,23 @@ class UserConfigStore(private val context: Context) {
     val pendingEmergencyFlow: Flow<EmergencyUnlockRequest?> = context.craveGuardDataStore.data.map { prefs ->
         mapPreferencesToEmergency(prefs)
     }
+
+    val themeModeFlow: Flow<ThemeMode> = context.craveGuardDataStore.data
+        .map { prefs -> parseThemeMode(prefs[Keys.THEME_MODE]) }
+        .distinctUntilChanged()
+
+    /**
+     * Blocking read used only to seed the first frame, so a user who picked Light/Dark never sees
+     * the wrong theme flash before the async DataStore flow delivers its first value.
+     */
+    fun readThemeModeBlocking(): ThemeMode = runBlocking { themeModeFlow.first() }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.craveGuardDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    private fun parseThemeMode(raw: String?): ThemeMode =
+        raw?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
 
     suspend fun getConfig(): UserConfig = configFlow.first()
 

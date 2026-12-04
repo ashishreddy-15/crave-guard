@@ -15,6 +15,7 @@ import com.ashish.foodhabitcontroller.domain.model.GuardedAppInfo
 import com.ashish.foodhabitcontroller.domain.model.MealSlot
 import com.ashish.foodhabitcontroller.domain.model.MealWindow
 import com.ashish.foodhabitcontroller.domain.model.SessionPass
+import com.ashish.foodhabitcontroller.domain.model.ThemeMode
 import com.ashish.foodhabitcontroller.domain.model.UserConfig
 import com.ashish.foodhabitcontroller.domain.rules.BudgetManager
 import com.ashish.foodhabitcontroller.domain.rules.CartAndOrderParser.OrderType
@@ -178,6 +179,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = MainUiState()
     )
+
+    val themeMode: StateFlow<ThemeMode> = repo.configStore.themeModeFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = repo.configStore.readThemeModeBlocking()
+    )
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { repo.configStore.setThemeMode(mode) }
+    }
 
     fun refreshPermissions() {
         permissionsFlow.value = PermissionHelpers.inspect(app)

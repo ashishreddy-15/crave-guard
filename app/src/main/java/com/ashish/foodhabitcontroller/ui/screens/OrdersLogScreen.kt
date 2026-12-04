@@ -84,7 +84,7 @@ fun OrdersLogScreen(
                     .clickable { showAddDialog = true },
                 shape = shape,
                 color = LinearColors.ActionLight,
-                border = BorderStroke(1.dp, Color(0x33FFFFFF))
+                border = BorderStroke(1.dp, LinearColors.BorderOnAction)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

@@ -60,6 +60,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ashish.foodhabitcontroller.domain.model.ThemeMode
 import com.ashish.foodhabitcontroller.ui.MainViewModel
 import com.ashish.foodhabitcontroller.ui.components.LinearBadge
 import com.ashish.foodhabitcontroller.ui.screens.DashboardScreen
@@ -69,6 +70,7 @@ import com.ashish.foodhabitcontroller.ui.screens.OrdersLogScreen
 import com.ashish.foodhabitcontroller.ui.screens.PgSettingsScreen
 import com.ashish.foodhabitcontroller.ui.theme.CraveGuardTheme
 import com.ashish.foodhabitcontroller.ui.theme.LinearColors
+import com.ashish.foodhabitcontroller.ui.theme.resolveDark
 
 private data class LinearDockTab(
     val label: String,
@@ -82,20 +84,38 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-        )
         setContent {
-            CraveGuardTheme {
-                CraveGuardRoot(viewModel = viewModel)
+            val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+            val darkTheme = themeMode.resolveDark()
+            // Re-applied whenever the resolved theme changes so status/nav bar icons stay legible.
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT
+                    ) { darkTheme }
+                )
+                onDispose { }
+            }
+            CraveGuardTheme(themeMode = themeMode) {
+                CraveGuardRoot(
+                    viewModel = viewModel,
+                    themeMode = themeMode,
+                    onThemeModeChange = { viewModel.setThemeMode(it) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CraveGuardRoot(viewModel: MainViewModel) {
+private fun CraveGuardRoot(
+    viewModel: MainViewModel,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -258,7 +278,9 @@ private fun CraveGuardRoot(viewModel: MainViewModel) {
                     },
                     onToggleApp = { pkg, enabled -> viewModel.setAppEnabled(pkg, enabled) },
                     onLoadInstalledApps = { viewModel.loadInstalledApps() },
-                    onAddCustomApp = { pkg, name, cat -> viewModel.addCustomGuardedApp(pkg, name, cat) }
+                    onAddCustomApp = { pkg, name, cat -> viewModel.addCustomGuardedApp(pkg, name, cat) },
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange
                 )
             }
         }

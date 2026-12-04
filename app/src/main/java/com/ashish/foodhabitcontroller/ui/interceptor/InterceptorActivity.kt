@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +38,7 @@ import com.ashish.foodhabitcontroller.service.SessionRuntimeCoordinator
 import com.ashish.foodhabitcontroller.service.reminder.MealReminderScheduler
 import com.ashish.foodhabitcontroller.ui.components.PermissionHelpers
 import com.ashish.foodhabitcontroller.ui.theme.CraveGuardTheme
+import com.ashish.foodhabitcontroller.ui.theme.resolveDark
 import kotlinx.coroutines.launch
 
 class InterceptorActivity : ComponentActivity() {
@@ -53,15 +57,25 @@ class InterceptorActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-        )
         readExtras(intent)
         loadState()
 
         setContent {
-            CraveGuardTheme(darkTheme = true) {
+            val initialThemeMode = remember { repo.configStore.readThemeModeBlocking() }
+            val themeMode by repo.configStore.themeModeFlow.collectAsState(initial = initialThemeMode)
+            val darkTheme = themeMode.resolveDark()
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT
+                    ) { darkTheme }
+                )
+                onDispose { }
+            }
+            CraveGuardTheme(themeMode = themeMode) {
                 val state = uiInterceptionState
                 if (state == null) {
                     Surface(

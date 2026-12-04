@@ -257,7 +257,7 @@ fun LinearStatusIcon(
                 }
                 drawPath(
                     path = check,
-                    color = Color(0xFF08090A),
+                    color = LinearColors.OnStatus,
                     style = Stroke(
                         width = 1.8.dp.toPx(),
                         cap = StrokeCap.Round,
@@ -295,19 +295,19 @@ fun LinearPrimaryButton(
 ) {
     val shape = RoundedCornerShape(8.dp)
     val bgColor = when {
-        !enabled -> Color(0xFF16181D)
+        !enabled -> LinearColors.BgDisabled
         accentStyle -> LinearColors.AccentIndigo
         else -> LinearColors.ActionLight
     }
     val fgColor = when {
         !enabled -> LinearColors.TextTertiary
-        accentStyle -> LinearColors.TextPrimary
+        accentStyle -> LinearColors.OnAccent
         else -> LinearColors.ActionLightInk
     }
     val border = when {
         !enabled -> BorderStroke(1.dp, LinearColors.BorderSubtle)
         accentStyle -> BorderStroke(1.dp, LinearColors.AccentIndigoBright)
-        else -> BorderStroke(1.dp, Color(0x33FFFFFF))
+        else -> BorderStroke(1.dp, LinearColors.BorderOnAction)
     }
 
     Surface(
@@ -418,7 +418,7 @@ fun LinearSwitch(
                 .offset(x = thumbOffset)
                 .size(14.dp)
                 .clip(CircleShape)
-                .background(if (checked) LinearColors.TextPrimary else LinearColors.TextSecondary)
+                .background(if (checked) LinearColors.OnAccent else LinearColors.TextSecondary)
         )
     }
 }
@@ -501,7 +501,7 @@ fun LinearSegmentedMeter(
                     .weight(1f)
                     .height(14.dp)
                     .clip(RoundedCornerShape(2.5.dp))
-                    .background(if (isActive) activeColor else Color(0xFF1B1D23))
+                    .background(if (isActive) activeColor else LinearColors.MeterTrack)
             )
         }
     }

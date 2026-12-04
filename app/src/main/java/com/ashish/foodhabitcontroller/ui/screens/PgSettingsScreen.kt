@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ashish.foodhabitcontroller.domain.model.AppCategory
 import com.ashish.foodhabitcontroller.domain.model.MealWindow
+import com.ashish.foodhabitcontroller.domain.model.ThemeMode
 import com.ashish.foodhabitcontroller.flavor.AutoLogFeature
 import com.ashish.foodhabitcontroller.ui.InstalledAppItem
 import com.ashish.foodhabitcontroller.ui.MainUiState
@@ -60,7 +61,9 @@ fun PgSettingsScreen(
     onUpdateNightLock: (Boolean, Int, Int, Int, Int) -> Unit,
     onToggleApp: (String, Boolean) -> Unit,
     onLoadInstalledApps: () -> Unit,
-    onAddCustomApp: (String, String, AppCategory) -> Unit
+    onAddCustomApp: (String, String, AppCategory) -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit
 ) {
     val context = LocalContext.current
     var budgetInput by remember(state.config.baseWeeklyBudgetRupees) {
@@ -301,6 +304,54 @@ fun PgSettingsScreen(
                         text = if (state.permissions.autoLogEnabled) "Turn off in Settings" else "Enable Notification Access",
                         onClick = { AutoLogFeature.openSettings(context) }
                     )
+                }
+            }
+
+            LinearGroupHeader(title = "Appearance")
+
+            LinearPanel(contentPadding = 14.dp) {
+                Text(
+                    text = "Theme",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = LinearColors.TextPrimary
+                )
+                Text(
+                    text = "System follows your phone's dark mode setting.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LinearColors.TextSecondary
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        ThemeMode.SYSTEM to "System",
+                        ThemeMode.LIGHT to "Light",
+                        ThemeMode.DARK to "Dark"
+                    ).forEach { (mode, label) ->
+                        val active = themeMode == mode
+                        val shape = RoundedCornerShape(6.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(shape)
+                                .background(
+                                    if (active) LinearColors.AccentIndigo.copy(alpha = 0.2f) else LinearColors.BgInput
+                                )
+                                .border(
+                                    1.dp,
+                                    if (active) LinearColors.AccentIndigo else LinearColors.BorderStrong,
+                                    shape
+                                )
+                                .clickable { onThemeModeChange(mode) }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) LinearColors.AccentIndigoBright else LinearColors.TextSecondary
+                            )
+                        }
+                    }
                 }
             }
 

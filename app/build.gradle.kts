@@ -1,8 +1,8 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
@@ -16,13 +16,14 @@ val keystoreProperties = Properties().apply {
 
 val releaseStoreFilePath = keystoreProperties.getProperty("storeFile")
     ?: System.getenv("RELEASE_STORE_FILE")
+    ?: ".local-tools/release/craveguard-release.jks"
 val releaseStorePassword = keystoreProperties.getProperty("storePassword")
     ?: System.getenv("RELEASE_STORE_PASSWORD")
 val releaseKeyAlias = keystoreProperties.getProperty("keyAlias")
     ?: System.getenv("RELEASE_KEY_ALIAS")
 val releaseKeyPassword = keystoreProperties.getProperty("keyPassword")
     ?: System.getenv("RELEASE_KEY_PASSWORD")
-val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
+val hasReleaseSigning = releaseStoreFilePath.isNotBlank() &&
     !releaseStorePassword.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
     !releaseKeyPassword.isNullOrBlank()
@@ -57,7 +58,7 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(releaseStoreFilePath!!)
+                storeFile = rootProject.file(releaseStoreFilePath)
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -84,10 +85,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -97,6 +94,12 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

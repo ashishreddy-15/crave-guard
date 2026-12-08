@@ -24,7 +24,7 @@ Options:
 
 Environment:
   ANDROID_SERIAL     Target this device when more than one is connected.
-  JAVA_HOME          JDK used by Gradle (17 or 21). Falls back to .local-tools/jdk-21.
+  JAVA_HOME          JDK used by Gradle (17+). Falls back to .local-tools/jdk-21.
   GRADLE_USER_HOME   Gradle cache dir. Falls back to .local-tools/gradle-home if present.
 
 Device setup: enable Developer options -> USB debugging, or Wireless debugging and run
@@ -84,7 +84,7 @@ fi
 info "Target device: $ANDROID_SERIAL"
 
 # ---------------------------------------------------------------------------
-# Toolchain: Gradle 8.11.1 needs JDK 17 or 21 (not the system JDK 25)
+# Toolchain: Gradle 9.3.1 / AGP 9.1.0 requires JDK 17+ (supports 17, 21, 25)
 # ---------------------------------------------------------------------------
 jdk_major() {
     local home="$1" ver=""
@@ -101,7 +101,7 @@ LOCAL_JDK="$ROOT/.local-tools/jdk-21"
 if [[ -d "$LOCAL_JDK" ]]; then
     current_major=""
     [[ -n "${JAVA_HOME:-}" ]] && current_major="$(jdk_major "$JAVA_HOME")"
-    if [[ "$current_major" != "17" && "$current_major" != "21" ]]; then
+    if [[ -z "$current_major" || "$current_major" -lt 17 ]]; then
         export JAVA_HOME="$LOCAL_JDK"
         info "Using JAVA_HOME=$JAVA_HOME"
     fi
@@ -135,9 +135,10 @@ fi
 APK="${APKS[0]}"
 if [[ "$APK" == *-unsigned.apk ]]; then
     die "$APK is unsigned, so adb cannot install it.
-Create keystore.properties (storeFile, storePassword, keyAlias, keyPassword) or set
-RELEASE_STORE_FILE/RELEASE_STORE_PASSWORD/RELEASE_KEY_ALIAS/RELEASE_KEY_PASSWORD,
-or use --debug."
+Set storePassword, keyAlias, and keyPassword in the root keystore.properties,
+or set RELEASE_STORE_PASSWORD/RELEASE_KEY_ALIAS/RELEASE_KEY_PASSWORD.
+The default keystore is .local-tools/release/craveguard-release.jks. To use
+another file, set storeFile or RELEASE_STORE_FILE."
 fi
 info "APK: ${APK#"$ROOT"/}"
 

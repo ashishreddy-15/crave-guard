@@ -197,7 +197,7 @@ fun LinearBadge(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+                fontFamily = if (mono) FontFamily.Monospace else null,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.1.sp
             ),

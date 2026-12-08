@@ -12,9 +12,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.ashish.foodhabitcontroller.R
 import com.ashish.foodhabitcontroller.domain.model.ThemeMode
 
 /** One complete set of Linear design tokens (dark graphite or light). */
@@ -196,67 +201,49 @@ private fun colorSchemeFor(p: LinearPalette) = if (p.isDark) {
     )
 }
 
-val CraveGuardTypography = Typography(
-    displaySmall = TextStyle(
-        fontSize = 34.sp,
-        lineHeight = 38.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = (-1.0).sp,
-        fontFeatureSettings = "tnum"
-    ),
-    headlineSmall = TextStyle(
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.4).sp,
-        fontFeatureSettings = "tnum"
-    ),
-    titleLarge = TextStyle(
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.3).sp,
-        fontFeatureSettings = "tnum"
-    ),
-    titleMedium = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = (-0.15).sp,
-        fontFeatureSettings = "tnum"
-    ),
-    bodyMedium = TextStyle(
-        fontSize = 13.sp,
-        lineHeight = 19.sp,
-        fontWeight = FontWeight.Normal,
-        fontFeatureSettings = "tnum"
-    ),
-    bodySmall = TextStyle(
-        fontSize = 12.sp,
-        lineHeight = 17.sp,
-        fontWeight = FontWeight.Normal,
-        fontFeatureSettings = "tnum"
-    ),
-    labelLarge = TextStyle(
-        fontSize = 13.sp,
-        lineHeight = 17.sp,
-        fontWeight = FontWeight.Medium,
-        fontFeatureSettings = "tnum"
-    ),
-    labelMedium = TextStyle(
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        fontWeight = FontWeight.Medium,
-        fontFeatureSettings = "tnum"
-    ),
-    labelSmall = TextStyle(
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.4.sp,
-        fontFeatureSettings = "tnum"
-    )
+/**
+ * Inter (bundled variable font, res/font/inter.ttf, SIL OFL: docs/licenses). One file serves
+ * every weight. Same family and type scale as the Spend Probe app.
+ */
+@OptIn(ExperimentalTextApi::class)
+private val Inter = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { w ->
+        Font(R.font.inter, w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight)))
+    }
 )
+
+private fun Typography.withFont(f: FontFamily) = Typography(
+    displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f), displaySmall = displaySmall.copy(fontFamily = f),
+    headlineLarge = headlineLarge.copy(fontFamily = f), headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
+    titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f), titleSmall = titleSmall.copy(fontFamily = f),
+    bodyLarge = bodyLarge.copy(fontFamily = f), bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
+    labelLarge = labelLarge.copy(fontFamily = f), labelMedium = labelMedium.copy(fontFamily = f), labelSmall = labelSmall.copy(fontFamily = f)
+)
+
+/** Tabular figures keep columns of amounts aligned (kept from the previous typography). */
+private fun TextStyle.tnum() = copy(fontFeatureSettings = "tnum")
+
+/** Inter everywhere on the Material 3 type scale; numbers and headings semibold, tight tracking. */
+val CraveGuardTypography = Typography().withFont(Inter).let { t ->
+    val semi = FontWeight.SemiBold
+    Typography(
+        displayLarge = t.displayLarge.copy(fontWeight = semi, letterSpacing = (-1.5).sp).tnum(),
+        displayMedium = t.displayMedium.tnum(),
+        displaySmall = t.displaySmall.tnum(),
+        headlineLarge = t.headlineLarge.copy(fontWeight = semi, letterSpacing = (-0.6).sp).tnum(),
+        headlineMedium = t.headlineMedium.tnum(),
+        headlineSmall = t.headlineSmall.copy(fontWeight = semi).tnum(),
+        titleLarge = t.titleLarge.copy(fontWeight = semi).tnum(),
+        titleMedium = t.titleMedium.copy(fontWeight = semi).tnum(),
+        titleSmall = t.titleSmall.copy(fontWeight = semi).tnum(),
+        bodyLarge = t.bodyLarge.tnum(),
+        bodyMedium = t.bodyMedium.tnum(),
+        bodySmall = t.bodySmall.tnum(),
+        labelLarge = t.labelLarge.copy(fontWeight = semi).tnum(),
+        labelMedium = t.labelMedium.tnum(),
+        labelSmall = t.labelSmall.tnum()
+    )
+}
 
 /** Whether [this] resolves to the dark palette right now (SYSTEM follows the device). */
 @Composable
